@@ -15,7 +15,7 @@ const { app, server } = require("./socket");
 
 
 app.use(cors({
-    origin:"http://localhost:5173",
+    origin:"https://smedia-j4wg.onrender.com",
     credentials:true
 }))
 app.use(express.json())
