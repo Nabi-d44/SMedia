@@ -10,7 +10,8 @@ const server = http.createServer(app)//wrap inside raw http server
 const io = new Server(server,{
     cors:{
         origin:"https://smedia-j4wg.onrender.com",
-        methods:["GET","POST"]
+        methods:["GET","POST"],
+        credentials:true
     }
 }) 
 
