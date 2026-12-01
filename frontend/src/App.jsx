@@ -25,7 +25,7 @@ import Search from './pages/Search'
 import GetAllNotification from './Hooks/GetAllNotification'
 import Notifications from './pages/Notifications'
 import { setnotificationData } from './redux/userSlice'
-export const serverUrl = "http://localhost:3007"
+export const serverUrl = "https://smedia-backend.onrender.com"
 
 const App = () => {
   GetcurrentUser()
