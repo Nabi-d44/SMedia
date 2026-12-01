@@ -7,9 +7,10 @@ import axios from "axios"
 import { serverUrl } from "../App";
 import { useDispatch, useSelector } from "react-redux";
 import { setpostData } from "../redux/postSlice";
-import { setstoryData } from "../redux/storySlice";
+import { setcurrentUserStory, setstoryData } from "../redux/storySlice";
 import { setshortsData } from "../redux/shortsSlice";
 import { ClipLoader } from "react-spinners";
+import { setuserData } from "../redux/userSlice";
 
 const Upload = () => {
     const navigate = useNavigate()
@@ -24,6 +25,7 @@ const Upload = () => {
     const {postData} = useSelector(state=>state.post)
     const {shortsData} = useSelector(state=>state.shorts)
     const {storyData} = useSelector(state=>state.story)
+    const {userData} = useSelector(state=>state.user)
 
     const handleMedia = (e)=>{
         const file = e.target.files[0]
@@ -59,7 +61,8 @@ const Upload = () => {
             formData.append("mediaType",mediaType)
             formData.append("media",backendMedia)
             const result = await axios.post(`${serverUrl}/api/story/upload`,formData,{withCredentials:true})
-            dispatch(setstoryData([...storyData,result.data]))
+            // setuserData((prev)=>({...prev,story:result.data}))
+            dispatch(setcurrentUserStory(result.data))
             setloading(false)
             navigate("/")
             console.log("Result",result)
@@ -108,7 +111,7 @@ const Upload = () => {
         <div onClick={()=>setUploadType("shorts")} className={`${uploadType == "shorts"?"bg-black shadow-2xl shadow-black text-white ":""} w-[28%] h-[80%] flex justify-center items-center text-[19px] font-semibold hover:bg-black hover:text-white cursor-pointer hover:shadow-2xl hover:shadow-black rounded-full`}>Shorts</div>
       </div>
       {!frontendMedia && <div onClick={()=>mediaInput.current.click()} className="w-[80%] max-w-125 h-62.5 bg-[#0e1316] border-gray-800 border-2 flex flex-col items-center justify-center gap-2 mt-[15vh] rounded-2xl cursor-pointer hover:bg-[#353a3d]">
-        <input type="file" hidden ref={mediaInput} onChange={handleMedia}/>
+        <input type="file" accept={uploadType == "shorts"?"video/*":""} hidden ref={mediaInput} onChange={handleMedia}/>
         <FiPlusSquare onClick={()=>navigate("/upload")} className='text-white w-6.5 h-6.5 cursor-pointer'/>
             <div className="text-white text-[19px] font-semibold">Upload {uploadType}</div>
       </div>}

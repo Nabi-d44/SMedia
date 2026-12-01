@@ -7,11 +7,13 @@ const userSlice = createSlice({
         suggestedUsers : null,
         profileData : null,
         following : [],
+        searchData : null,
+        notificationData:[]
     },
     reducers : {
         setuserData : (state,action)=>{
             // console.log("hello")
-            console.log("reducer userData",state)
+            // console.log("reducer userData",state)
             state.userData = action.payload
         },
         setsuggestedUsers : (state,action)=>{
@@ -20,6 +22,12 @@ const userSlice = createSlice({
         setprofileData : (state,action)=>{
             console.log("reducer profileData",state)
             state.profileData = action.payload
+        },
+        setsearchData : (state,action)=>{
+            state.searchData = action.payload
+        },
+        setnotificationData : (state,action)=>{
+            state.notificationData = action.payload
         },
         setFollowing : (state,action)=>{
             state.following = action.payload
@@ -34,5 +42,5 @@ const userSlice = createSlice({
         }
     }
 })
-export const {setuserData,setsuggestedUsers,setprofileData,setFollowing,toggleFollow} = userSlice.actions
+export const {setuserData,setsuggestedUsers,setprofileData,setFollowing,toggleFollow,setsearchData,setnotificationData} = userSlice.actions
 export default userSlice.reducer

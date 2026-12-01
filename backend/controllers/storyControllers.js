@@ -64,3 +64,15 @@ exports.getStoryByUserName = async(req,res)=>{
         return res.status(500).json({message : "error while fetching story byusername"})
     }
 }
+
+exports.getAllStory = async (req,res)=>{
+    try {
+        const currentUser = await User.findById(req.userId).select("-password")
+        const followingIds = currentUser.following
+        const stories = await Story.find({author : {$in:followingIds}}).populate("viewers author").sort({createdAt : -1})
+        //find stories where author is 1 of the people in followingIds
+        return res.status(200).json(stories)
+    } catch (error) {
+        return res.status(500).json({message : "error while fetching all story "})
+    }
+}

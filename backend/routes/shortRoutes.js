@@ -10,6 +10,6 @@ const shortRouter = express.Router()
 shortRouter.post("/upload",isAuth,upload.single("media"),uploadShort)
 shortRouter.get("/getAll",isAuth,getAllShorts)
 shortRouter.post("/like/:shortId",isAuth,like)
-shortRouter.post("/comment",isAuth,comment)
+shortRouter.post("/comment/:shortId",isAuth,comment)
 
 module.exports = shortRouter

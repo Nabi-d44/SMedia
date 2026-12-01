@@ -8,7 +8,7 @@ const postSlice = createSlice({
     reducers : {
         setpostData : (state,action)=>{
             // console.log("hello")
-            console.log("reducer userData",state)
+            // console.log("reducer userData",state)
             state.postData = action.payload
         },
     }

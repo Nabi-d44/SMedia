@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { serverUrl } from "../App";
 import axios from "axios";
 import { useNavigate, useParams } from "react-router-dom";
@@ -8,14 +8,19 @@ import { MdOutlineArrowBackIos } from "react-icons/md";
 import profileImage from "../assets/profileImage.jpg";
 import Nav from "../components/Nav";
 import FollowButton from "../components/FollowButton";
+import Post from "../components/Post";
+import { setSelectedUser } from "../redux/messageSlice";
 
 const Profile = () => {
   const { userName } = useParams();
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { profileData, userData } = useSelector((state) => state.user);
-  console.log(profileData?.followers)
+  const {postData} = useSelector((state) => state.post);
+  const [postType, setPostType] = useState("posts")
 
+  // console.log("Post Data",postData)
+ 
   const handleProfile = async () => {
     try {
       const result = await axios.get(`
@@ -47,7 +52,7 @@ const Profile = () => {
     <div className="w-full min-h-screen bg-black flex flex-col items-center">
       {/* TOP BAR */}
       <div className="w-full h-16 sm:h-20 flex justify-between items-center px-4 sm:px-8 text-white">
-        <div onClick={() => navigate("/")}><MdOutlineArrowBackIos           className="cursor-pointer w-5 h-5 sm:w-6 sm:h-6" />
+        <div onClick={() => navigate("/")}><MdOutlineArrowBackIos className="cursor-pointer w-5 h-5 sm:w-6 sm:h-6" />
         </div>
         <div className="font-semibold text-[18px] sm:text-[20px] truncate px-2">
           {profileData?.userName}
@@ -83,7 +88,7 @@ const Profile = () => {
         </div>
 
         {/* STATS */}
-        <div className="text-white flex justify-center items-start gap-6 sm:gap-10 mt-6">
+        <div className="text-white flex justify-center items-center gap-6 sm:gap-10 mt-6">
           {/* Posts */}
           <div className="flex flex-col items-center">
             <div className="font-bold text-lg">
@@ -96,14 +101,14 @@ const Profile = () => {
           <div className="flex flex-col items-center">
             <div className="flex items-center justify-center gap-2">
               <div className="relative h-8" style={{width :32 + Math.max(Math.min(profileData?.followers?.length ??0,3)-1,0)*12}}>
-                {profileData?.followers?.slice(0,3).map((user,idx)=>{
-                  <div className="absolute top-0 w-8 h-8 border-2 border-white rounded-full overflow-hidden "
+                {profileData?.followers?.slice(0,3).map((user,idx)=>(
+                  <div key={idx}  className="absolute top-0 w-8 h-8 border-2 border-white rounded-full overflow-hidden "
                   style={{left: idx *12}}>
                   <img src={user?.profileImage || profileImage}
                     alt=""
                     className="w-full h-full object-cover"/>
                 </div>
-                })}
+                ))}
               </div>
               <div className="font-bold text-lg">
                 {profileData?.followers?.length ?? 0}
@@ -115,22 +120,15 @@ const Profile = () => {
           {/* Following */}
           <div className="flex flex-col items-center">
             <div className="flex items-center justify-center gap-2">
-              <div className="flex relative w-13 h-13">
-                <div className="w-8 h-8 border-2 border-black rounded-full overflow-hidden">
-                  <img src={profileData?.profileImage || profileImage}
+              <div className="relative h-8" style={{width :32 + Math.max(Math.min(profileData?.followers?.length ??0,3)-1,0)*12}}>
+                {profileData?.following?.slice(0,3).map((user,idx)=>(
+                  <div key={idx} className="absolute top-0 w-8 h-8 border-2 border-white rounded-full overflow-hidden "
+                  style={{left: idx *12}}>
+                  <img src={user?.profileImage || profileImage}
                     alt=""
                     className="w-full h-full object-cover"/>
                 </div>
-                <div className="w-8 h-8 absolute left-2.5 border-2 border-black rounded-full overflow-hidden">
-                  <img src={profileData?.profileImage || profileImage}
-                    alt=""
-                    className="w-full h-full object-cover"/>
-                </div>
-                <div className="w-8 h-8 absolute left-5 border-2 border-black rounded-full overflow-hidden">
-                  <img src={profileData?.profileImage || profileImage}
-                    alt=""
-                    className="w-full h-full object-cover"/>
-                </div>
+                ))}
               </div>
               <div className="font-bold text-lg">
                 {profileData?.following?.length ?? 0}
@@ -150,7 +148,9 @@ const Profile = () => {
           ) : (
             <>
               <FollowButton onFollowChange={handleProfile} targetUserId={profileData?._id} tailwind={"bg-white text-black font-semibold text-sm px-8 py-1.5 rounded-full"}/>
-              <button className="bg-zinc-800 text-white font-semibold text-sm px-8 py-1.5 rounded-full">
+              <button onClick={()=>{dispatch(setSelectedUser(profileData))
+                navigate("/messageArea")
+              }} className="bg-zinc-800 text-white font-semibold text-sm px-8 py-1.5 rounded-full">
                 Message
               </button>
             </>
@@ -162,7 +162,27 @@ const Profile = () => {
       <div className="w-full flex justify-center px-4 mt-6">
         <div className="w-full max-w-225 min-h-screen flex flex-col items-center rounded-t-[30px] bg-white relative gap-5 pt-7.5 pb-28">
           {/* posts go here */}
+          {profileData?._id == userData._id && <div className="w-[90%] max-w-125 h-20 rounded-full flex justify-center items-center gap-2.5 bg-white" >
+        
+        <div onClick={()=>setPostType("posts")} className={`${postType == "posts"?"bg-black shadow-2xl shadow-black text-white ":""} w-[28%] h-[80%] flex justify-center items-center text-[19px] font-semibold hover:bg-black hover:text-white cursor-pointer hover:shadow-2xl hover:shadow-black rounded-full`}>Posts</div>
+
+        <div onClick={()=>setPostType("saved")} className={`${postType == "saved"?"bg-black shadow-2xl shadow-black text-white ":""} w-[28%] h-[80%] flex justify-center items-center text-[19px] font-semibold hover:bg-black hover:text-white cursor-pointer hover:shadow-2xl hover:shadow-black rounded-full`}>Saved</div>
+      </div>}
+          
           <Nav />
+          {profileData?._id == userData._id && <>
+          {postType == "posts" && postData?.map((post,idx)=>(
+            post.author?._id == profileData?._id && <Post key={idx} post={post}/>
+          ))}
+          {postType == "saved" && postData.map((post,idx)=>(
+            userData.saved.includes(post._id) && <Post key={idx} post={post}/>
+          ))}
+          </>
+          } 
+          {profileData?._id !== userData._id && 
+          postType == "posts" && postData?.map((post,idx)=>(
+            post.author?._id == profileData?._id && <Post key={idx} post={post}/>
+          ))}
         </div>
       </div>
     </div>

@@ -23,6 +23,28 @@ const VideoPlayer = ({media}) => {
         }
     }
     
+    useEffect(()=>{
+        const video = videoTag.current
+          const observer = new IntersectionObserver(([entry])=>{
+            // console.log(entry)         
+            if(entry.isIntersecting){
+              video.play()
+              setisPlaying(true)
+            }else{
+              video.pause()
+              setisPlaying(false)
+            }
+          },{threshold:0.6})
+          if(videoTag.current){
+            observer.observe(videoTag.current)
+          }    
+          return ()=>{
+            if(videoTag.current){
+            observer.unobserve(videoTag.current)
+          } 
+          }
+        },[])
+    
   return (
     <div className='h-full relative cursor-pointer max-w-full rounded-2xl overflow-hidden'>
         <video onClick={handleClick} ref={videoTag} src={media} autoPlay loop muted={mute} className='h-full cursor-pointer w-full object-cover rounded-2xl'/>

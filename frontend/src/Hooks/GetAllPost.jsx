@@ -8,6 +8,7 @@ import { setpostData } from '../redux/postSlice'
 const GetAllPost = () => {
     const dispatch = useDispatch()
     const {userData} = useSelector(state=>state.user)
+    
   useEffect(() => {
     const fetchPost = async ()=>{
         try {
