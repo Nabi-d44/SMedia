@@ -27,8 +27,10 @@ io.on("connection",(socket)=>{ //whenever a new user connects run this
     io.emit('getOnlineUsers',Object.keys(userSocketMap)) //take only the userId from the map
 
     socket.on('disconnect',()=>{ //erase from the map when user is no longer online
-        delete userSocketMap[userId]
-        io.emit('getOnlineUsers',Object.keys(userSocketMap)) 
+        if(userSocketMap[userId] === socket.id){
+            delete userSocketMap[userId]
+        io.emit('getOnlineUsers',Object.keys(userSocketMap))
+        }
     })
 })
 //the users who r logged in.socketio gives em socketid.users r called sockets 
