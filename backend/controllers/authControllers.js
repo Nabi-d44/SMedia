@@ -24,8 +24,8 @@ exports.signup = async (req,res)=>{
         res.cookie("token",token,{
             httpOnly : true,
             maxAge : 1*365 *24860*60*1000,
-            secure : false,
-            sameSite : "Strict"
+            secure : true,
+            sameSite : "None"
         })
         return res.status(201).json(user)
     }catch(error){
@@ -49,8 +49,8 @@ exports.login = async (req,res)=>{
         res.cookie("token",token,{
             httpOnly : true,
             maxAge : 1*365 *24*60*60*1000,
-            secure : false,
-            sameSite : "Strict"
+            secure : true,
+            sameSite : "None"
         })
         // return res.status(200).json(user)
         return res.status(200).json({_id : user._id,name:user.name,userName:user.userName,email:user.email})
